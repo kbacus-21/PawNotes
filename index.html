@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paw Notes</title>
+<meta name="claude:search" content="A pet care tracker for dogs and cats. Add each pet and log vaccines, deworming, weight and notes, with next due dates, on colorful tag-shaped profile cards.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6f4;--card:#fff;--ink:#17363a;--soft:#587478;--main:#0f7c78;--on:#fff;--dog:#ffc857;--cat:#c9b6ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f2225;--card:#183338;--ink:#e8f4f2;--soft:#9fbcbd;--main:#5fd0c6;--on:#0f2225;--dog:#8a6718;--cat:#57468f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f2225;--card:#183338;--ink:#e8f4f2;--soft:#9fbcbd;--main:#5fd0c6;--on:#0f2225;--dog:#8a6718;--cat:#57468f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+*,*:before,*:after{box-sizing:border-box}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;margin:0}
+h1{font-size:2.2rem}
+p{margin:4px 0;color:var(--soft)}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+input,select,button{font:inherit;padding:9px 12px;border-radius:10px;border:2px solid var(--main);background:var(--card);color:var(--ink);min-width:0}
+input{flex:1 1 130px}
+button{background:var(--main);color:var(--on);font-weight:700;cursor:pointer}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;padding:4px 0}
+.pet{background:var(--card);border-radius:20px;overflow:hidden;margin-top:20px}
+.head{padding:14px 16px;background:var(--dog);display:flex;gap:12px;align-items:center}
+.cat .head{background:var(--cat)}
+.head span{font-size:2rem}
+.body{padding:12px 16px}
+ul{list-style:none;padding:0;margin:0}
+li{padding:8px 0;border-bottom:1px solid var(--bg);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>🐾 Paw Notes</h1>
+<p>Keep your dogs’ and cats’ care in one place.</p>
+<form id="add">
+<input name="n" placeholder="Pet’s name" aria-label="Pet’s name" required>
+<select name="t" aria-label="Dog or cat"><option value="dog">Dog</option><option value="cat">Cat</option></select>
+<button>Add pet</button>
+</form>
+<div id="list"></div>
+</main>
+<script>
+let pets=[];
+try{pets=JSON.parse(localStorage.getItem('pawnotes'))||[]}catch(e){}
+const list=document.getElementById('list');
+const save=()=>{try{localStorage.setItem('pawnotes',JSON.stringify(pets))}catch(e){}};
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function draw(){
+list.textContent='';
+if(!pets.length)list.append(el('p','No pets yet. Add your first one above.'));
+pets.forEach((p,i)=>{
+const card=el('section','','pet '+p.t),head=el('div','','head'),body=el('div','','body');
+head.append(el('span',p.t==='cat'?'🐱':'🐶'),el('h2',p.n));
+const ul=el('ul');
+p.logs.forEach((l,j)=>{
+const li=el('li',l.k+(l.note?': '+l.note:'')+(l.due?' (next due '+l.due+')':''));
+const x=el('button','Remove','link');x.style.marginLeft='8px';
+x.onclick=()=>{p.logs.splice(j,1);save();draw()};
+li.append(x);ul.append(li)});
+const f=el('form');
+f.innerHTML='<select name="k" aria-label="Type"><option>Vaccine</option><option>Deworming</option><option>Weight</option><option>Note</option></select><input name="note" placeholder="Details, e.g. anti-rabies" aria-label="Details" required><input name="due" type="date" aria-label="Next due date"><button>Save entry</button>';
+f.onsubmit=e=>{e.preventDefault();p.logs.push(Object.fromEntries(new FormData(f)));save();draw()};
+const del=el('button','Remove '+p.n,'link');
+let sure=false;
+del.onclick=()=>{if(!sure){sure=true;del.textContent='Tap again to remove '+p.n;return}pets.splice(i,1);save();draw()};
+body.append(ul,f,del);card.append(head,body);list.append(card)})}
+document.getElementById('add').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),n=d.get('n').trim();if(!n)return;pets.push({n,t:d.get('t'),logs:[]});save();e.target.reset();draw()};
+draw();
+</script>
+</body>
+</html>
