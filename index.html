@@ -7,12 +7,12 @@
 <meta name="claude:search" content="A passcode-screened pet profile app for cats and dogs. Keeps pet details, owners, vaccine and deworming checklists, and a daily food and water check, in a paw-themed design.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff3e6;--card:#fff;--ink:#46291c;--soft:#8a6655;--main:#c4532f;--on:#fff;--tint:#ffdfc2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#231713;--card:#35231c;--ink:#ffeee2;--soft:#d0ac9a;--main:#ff9a70;--on:#2a140b;--tint:#553426}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#231713;--card:#35231c;--ink:#ffeee2;--soft:#d0ac9a;--main:#ff9a70;--on:#2a140b;--tint:#553426}
+:root{--bg:#f1f6f1;--card:#fff;--ink:#22382e;--soft:#56705f;--main:#3f7a5c;--on:#fff;--tint:#dcebdd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14201a;--card:#1e2d25;--ink:#e7f2ea;--soft:#a5bfae;--main:#8fcca8;--on:#10231a;--tint:#31493b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14201a;--card:#1e2d25;--ink:#e7f2ea;--soft:#a5bfae;--main:#8fcca8;--on:#10231a;--tint:#31493b}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*:before,*:after{box-sizing:border-box}
-body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23c4532f' opacity='.1'%3E%3Cellipse cx='30' cy='36' rx='10' ry='8'/%3E%3Ccircle cx='17' cy='26' r='4'/%3E%3Ccircle cx='25' cy='19' r='4'/%3E%3Ccircle cx='36' cy='19' r='4'/%3E%3Ccircle cx='43' cy='26' r='4'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%233f7a5c' opacity='.1'%3E%3Cellipse cx='30' cy='36' rx='10' ry='8'/%3E%3Ccircle cx='17' cy='26' r='4'/%3E%3Ccircle cx='25' cy='19' r='4'/%3E%3Ccircle cx='36' cy='19' r='4'/%3E%3Ccircle cx='43' cy='26' r='4'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
 main{max-width:620px;margin:auto;padding:24px 16px}
 h1,h2{font-family:Fredoka,system-ui,sans-serif;margin:0 0 8px}
 p{margin:6px 0}small{color:var(--soft)}
@@ -27,6 +27,8 @@ label.check{display:flex;gap:10px}label.check input{width:20px;flex:none}
 .pic{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--tint);display:grid;place-items:center;font-size:3rem}
 .hero{display:flex;gap:14px;align-items:center}
 .result{background:var(--tint);border-radius:16px;padding:12px}
+.in{animation:in .4s ease .15s both}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}}
 </style>
 </head>
 <body>
@@ -36,7 +38,13 @@ const $=document.getElementById('app'),today=()=>new Date().toLocaleDateString('
 let data={pets:[],pin:''},unlocked=false,cur=null,tab='Details',sure='',msg='';
 try{const s=JSON.parse(localStorage.getItem('pawnotes2'));if(s)data=s;else{const old=JSON.parse(localStorage.getItem('pawnotes'))||[];data.pets=old.map(p=>({n:p.n,t:p.t,logs:p.logs}))}}catch(e){}
 if(!data.pets.length)data.pets=[{n:'Shiro',t:'cat'}];
-data.pets.forEach(p=>{p.owners=p.owners||[];p.done=p.done||{};p.days=p.days||{};p.logs=p.logs||[]});
+data.pets.forEach(p=>{p.owners=p.owners||[];p.done=p.done||{};p.days=p.days||{};p.logs=p.logs||[];if(p.n==='Shiro'&&!p.bday)p.bday='2026-06-08'});
+function span(d){const s=new Date(d+'T00:00'),n=new Date();if(!d||!(s<=n))return '';
+const add=k=>{const x=new Date(s.getFullYear(),s.getMonth()+k,1);x.setDate(Math.min(s.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
+let m=(n.getFullYear()-s.getFullYear())*12+n.getMonth()-s.getMonth();if(add(m)>n)m--;
+const r=Math.floor((n-add(m))/1000),u=(v,w)=>v+' '+w+(v===1?'':'s'),y=Math.floor(m/12);
+return (y?u(y,'year')+', ':'')+u(m%12,'month')+' and '+u(Math.floor(r/86400),'day')+', '+u(Math.floor(r/3600)%24,'hour')+', '+u(Math.floor(r/60)%60,'minute')+', '+u(r%60,'second')}
+setInterval(()=>document.querySelectorAll('[data-since]').forEach(e=>e.textContent=span(e.dataset.since)),1000);
 const save=()=>{try{localStorage.setItem('pawnotes2',JSON.stringify(data))}catch(e){msg='Could not save on this device. Try a smaller photo.'}};
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const since=d=>{const n=Math.floor((Date.parse(today())-Date.parse(d))/864e5);return n>=0?n:null};
@@ -56,8 +64,8 @@ if(f<.8||w<.8)return head+'🟡 A bit low. Offer more and check again later.';
 if(f>1.2)return head+'🟡 Ate more than the goal. Check the portion size.';
 return head+'💚 On track today!'}
 function body(p){
-if(tab==='Details'){const a=since(p.bday),w=since(p.home);
-return `<p>${a===null?'Add a birthday to see the age.':`🎂 ${a} days old`}</p><p>${w===null?'Add the date you got them to count your days together.':`🏡 ${w} days with you`}</p>${field(p,'n','Name')}${pick('t','Animal',p.t,['cat','dog'])}${field(p,'bday','Birthday','date')}${field(p,'home','Date you got them','date')}${field(p,'breed','Breed')}${pick('sex','Sex',p.sex,['Not set','Male','Female'])}<label>Photo<input type="file" accept="image/*" id="photo"></label>`}
+if(tab==='Details'){const a=span(p.bday),w=span(p.home);
+return `<p>${a?`🎂 Age: <b data-since="${h(p.bday)}">${a}</b>`:'Add a birthday to see the age.'}</p><p>${w?`🏡 With you: <b data-since="${h(p.home)}">${w}</b>`:'Add the date you got them to count your time together.'}</p>${field(p,'n','Name')}${pick('t','Animal',p.t,['cat','dog'])}${field(p,'bday','Birthday','date')}${field(p,'home','Date you got them','date')}${field(p,'breed','Breed')}${pick('sex','Sex',p.sex,['Not set','Male','Female'])}<label>Photo<input type="file" accept="image/*" id="photo"></label>`}
 if(tab==='Owners')return (p.owners.map((o,i)=>`<p><b>${h(o.name)}</b><br>${h(o.phone)} <button data-a="rmo" data-i="${i}">${sure==='rmo'+i?'Tap again':'Remove'}</button></p>`).join('')||'<p>No owners added yet.</p>')+`<div class="row"><input id="on" placeholder="Owner’s name"><input id="op" type="tel" placeholder="Contact number"><button class="go" data-a="owner">Add owner</button></div>`;
 if(tab==='Vaccines'){const c=p.t==='cat';return `<h2>Deworming</h2>${[1,2,3,4,5].map(i=>tick(p,'w'+i,'Dose '+i)).join('')}<h2>${c?'4-in-1':'Core'} vaccine</h2>${tick(p,'v1','1st dose')}${tick(p,'v2','2nd dose')}<h2>Anti-rabies</h2>${tick(p,'r','Done')}<p><small>Your vet decides the schedule and boosters.</small></p>${field(p,'med','Medicine notes')}`}
 if(tab==='Health'){const d=p.days[today()]||{food:'',water:''};
@@ -78,7 +86,7 @@ if(a==='add'&&v('new')){data.pets.push({n:v('new'),t:v('type'),owners:[],done:{}
 if(a==='owner'&&v('on')){p.owners.push({name:v('on'),phone:v('op')});save()}
 if(a==='rmo'){if(sure===a+i){p.owners.splice(i,1);save();sure=''}else sure=a+i}
 if(a==='result'){p.days[today()]={food:v('food'),water:v('water'),sick:document.getElementById('sick').checked};save()}
-draw()};
+draw();if(['login','lock','open','back','tab'].includes(a)){$.classList.remove('in');void $.offsetWidth;$.classList.add('in')}};
 $.onchange=e=>{const t=e.target,p=data.pets[cur];if(!p)return;
 if(t.dataset.f){p[t.dataset.f]=t.value}else if(t.dataset.done){p.done[t.dataset.done]=t.checked}else if(t.dataset.date){p.done[t.dataset.date+'d']=t.value}
 else if(t.id==='photo'&&t.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);p.photo=c.toDataURL('image/jpeg',.8);save();draw()};im.src=r.result};r.readAsDataURL(t.files[0]);return}
