@@ -4,70 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paw Notes</title>
-<meta name="claude:search" content="A pet care tracker for dogs and cats. Add each pet and log vaccines, deworming, weight and notes, with next due dates, on colorful tag-shaped profile cards.">
+<meta name="claude:search" content="A passcode-screened pet profile app for cats and dogs. Keeps pet details, owners, vaccine and deworming checklists, and a daily food and water check, in a paw-themed design.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef6f4;--card:#fff;--ink:#17363a;--soft:#587478;--main:#0f7c78;--on:#fff;--dog:#ffc857;--cat:#c9b6ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f2225;--card:#183338;--ink:#e8f4f2;--soft:#9fbcbd;--main:#5fd0c6;--on:#0f2225;--dog:#8a6718;--cat:#57468f}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f2225;--card:#183338;--ink:#e8f4f2;--soft:#9fbcbd;--main:#5fd0c6;--on:#0f2225;--dog:#8a6718;--cat:#57468f}
+:root{--bg:#fff3e6;--card:#fff;--ink:#46291c;--soft:#8a6655;--main:#c4532f;--on:#fff;--tint:#ffdfc2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#231713;--card:#35231c;--ink:#ffeee2;--soft:#d0ac9a;--main:#ff9a70;--on:#2a140b;--tint:#553426}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#231713;--card:#35231c;--ink:#ffeee2;--soft:#d0ac9a;--main:#ff9a70;--on:#2a140b;--tint:#553426}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
 *,*:before,*:after{box-sizing:border-box}
-main{max-width:640px;margin:auto;padding:24px 16px}
-h1,h2{font-family:Fredoka,system-ui,sans-serif;margin:0}
-h1{font-size:2.2rem}
-p{margin:4px 0;color:var(--soft)}
-form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-input,select,button{font:inherit;padding:9px 12px;border-radius:10px;border:2px solid var(--main);background:var(--card);color:var(--ink);min-width:0}
-input{flex:1 1 130px}
-button{background:var(--main);color:var(--on);font-weight:700;cursor:pointer}
-.link{background:none;border:0;color:var(--soft);text-decoration:underline;padding:4px 0}
-.pet{background:var(--card);border-radius:20px;overflow:hidden;margin-top:20px}
-.head{padding:14px 16px;background:var(--dog);display:flex;gap:12px;align-items:center}
-.cat .head{background:var(--cat)}
-.head span{font-size:2rem}
-.body{padding:12px 16px}
-ul{list-style:none;padding:0;margin:0}
-li{padding:8px 0;border-bottom:1px solid var(--bg);overflow-wrap:anywhere}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23c4532f' opacity='.1'%3E%3Cellipse cx='30' cy='36' rx='10' ry='8'/%3E%3Ccircle cx='17' cy='26' r='4'/%3E%3Ccircle cx='25' cy='19' r='4'/%3E%3Ccircle cx='36' cy='19' r='4'/%3E%3Ccircle cx='43' cy='26' r='4'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 16px}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;margin:0 0 8px}
+p{margin:6px 0}small{color:var(--soft)}
+input,select,button{font:inherit;padding:9px 14px;border-radius:999px;border:2px solid var(--tint);background:var(--card);color:var(--ink);min-width:0;max-width:100%}
+button{cursor:pointer;font-weight:700}
+button.go,button.on{background:var(--main);border-color:var(--main);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.row>input{flex:1 1 140px}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:12px}
+label{display:block;margin:8px 0}label input,label select{display:block;width:100%}
+label.check{display:flex;gap:10px}label.check input{width:20px;flex:none}
+.pic{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--tint);display:grid;place-items:center;font-size:3rem}
+.hero{display:flex;gap:14px;align-items:center}
+.result{background:var(--tint);border-radius:16px;padding:12px}
 </style>
 </head>
 <body>
-<main>
-<h1>🐾 Paw Notes</h1>
-<p>Keep your dogs’ and cats’ care in one place.</p>
-<form id="add">
-<input name="n" placeholder="Pet’s name" aria-label="Pet’s name" required>
-<select name="t" aria-label="Dog or cat"><option value="dog">Dog</option><option value="cat">Cat</option></select>
-<button>Add pet</button>
-</form>
-<div id="list"></div>
-</main>
+<main id="app"></main>
 <script>
-let pets=[];
-try{pets=JSON.parse(localStorage.getItem('pawnotes'))||[]}catch(e){}
-const list=document.getElementById('list');
-const save=()=>{try{localStorage.setItem('pawnotes',JSON.stringify(pets))}catch(e){}};
-function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+const $=document.getElementById('app'),today=()=>new Date().toLocaleDateString('en-CA');
+let data={pets:[],pin:''},unlocked=false,cur=null,tab='Details',sure='',msg='';
+try{const s=JSON.parse(localStorage.getItem('pawnotes2'));if(s)data=s;else{const old=JSON.parse(localStorage.getItem('pawnotes'))||[];data.pets=old.map(p=>({n:p.n,t:p.t,logs:p.logs}))}}catch(e){}
+if(!data.pets.length)data.pets=[{n:'Shiro',t:'cat'}];
+data.pets.forEach(p=>{p.owners=p.owners||[];p.done=p.done||{};p.days=p.days||{};p.logs=p.logs||[]});
+const save=()=>{try{localStorage.setItem('pawnotes2',JSON.stringify(data))}catch(e){msg='Could not save on this device. Try a smaller photo.'}};
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const since=d=>{const n=Math.floor((Date.parse(today())-Date.parse(d))/864e5);return n>=0?n:null};
+const face=p=>p.photo?`<img class="pic" src="${h(p.photo)}" alt="${h(p.n)}">`:`<div class="pic">${p.t==='cat'?'🐱':'🐶'}</div>`;
+const field=(p,k,l,type='text')=>`<label>${l}<input data-f="${k}" type="${type}" value="${h(p[k])}"></label>`;
+const pick=(k,l,v,o)=>`<label>${l}<select data-f="${k}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select></label>`;
+const tick=(p,k,l)=>`<label class="check"><input type="checkbox" data-done="${k}" ${p.done[k]?'checked':''}>${l}<input type="date" data-date="${k}" value="${h(p.done[k+'d'])}" aria-label="${l} date" style="width:auto;margin-left:auto"></label>`;
+function check(p,d){
+const tf=+p.tf,tw=+p.tw;
+if(!(tf>0&&tw>0))return 'Set the daily food and water goals first.';
+if(d.food===''||d.water==='')return 'Enter today’s food and water.';
+const f=d.food/tf,w=d.water/tw,head=`Food ${Math.round(f*100)}% and water ${Math.round(w*100)}% of goal. `;
+if(+d.food===0)return head+'🚨 No food today. If '+p.n+' has not eaten for about a day, see a vet right away.';
+if(d.sick)return head+'🚨 There are warning signs. Please contact a vet today.';
+if(f<.5||w<.5)return head+'⚠️ Needs attention. Watch closely and call a vet if this continues.';
+if(f<.8||w<.8)return head+'🟡 A bit low. Offer more and check again later.';
+if(f>1.2)return head+'🟡 Ate more than the goal. Check the portion size.';
+return head+'💚 On track today!'}
+function body(p){
+if(tab==='Details'){const a=since(p.bday),w=since(p.home);
+return `<p>${a===null?'Add a birthday to see the age.':`🎂 ${a} days old`}</p><p>${w===null?'Add the date you got them to count your days together.':`🏡 ${w} days with you`}</p>${field(p,'n','Name')}${pick('t','Animal',p.t,['cat','dog'])}${field(p,'bday','Birthday','date')}${field(p,'home','Date you got them','date')}${field(p,'breed','Breed')}${pick('sex','Sex',p.sex,['Not set','Male','Female'])}<label>Photo<input type="file" accept="image/*" id="photo"></label>`}
+if(tab==='Owners')return (p.owners.map((o,i)=>`<p><b>${h(o.name)}</b><br>${h(o.phone)} <button data-a="rmo" data-i="${i}">${sure==='rmo'+i?'Tap again':'Remove'}</button></p>`).join('')||'<p>No owners added yet.</p>')+`<div class="row"><input id="on" placeholder="Owner’s name"><input id="op" type="tel" placeholder="Contact number"><button class="go" data-a="owner">Add owner</button></div>`;
+if(tab==='Vaccines'){const c=p.t==='cat';return `<h2>Deworming</h2>${[1,2,3,4,5].map(i=>tick(p,'w'+i,'Dose '+i)).join('')}<h2>${c?'4-in-1':'Core'} vaccine</h2>${tick(p,'v1','1st dose')}${tick(p,'v2','2nd dose')}<h2>Anti-rabies</h2>${tick(p,'r','Done')}<p><small>Your vet decides the schedule and boosters.</small></p>${field(p,'med','Medicine notes')}`}
+if(tab==='Health'){const d=p.days[today()]||{food:'',water:''};
+return `${field(p,'tf','Daily food goal (grams)','number')}${field(p,'tw','Daily water goal (ml)','number')}<small>Ask your vet or check the food label.</small><label>Food eaten today (grams)<input id="food" type="number" min="0" value="${h(d.food)}"></label><label>Water drunk today (ml)<input id="water" type="number" min="0" value="${h(d.water)}"></label><label class="check"><input id="sick" type="checkbox" ${d.sick?'checked':''}>Vomiting, diarrhea, very weak, or trouble peeing or breathing</label><button class="go" data-a="result">Show result</button>${d.food!==''?`<p class="result">${h(check(p,d))}</p>`:''}<p><small>A simple guide, not a diagnosis.</small></p>`}
+return (p.logs.map(l=>`<p>${h(l.k)}: ${h(l.note)} ${h(l.due)}</p>`).join(''))+`<label>Care notes<input data-f="notes" value="${h(p.notes)}"></label>`}
 function draw(){
-list.textContent='';
-if(!pets.length)list.append(el('p','No pets yet. Add your first one above.'));
-pets.forEach((p,i)=>{
-const card=el('section','','pet '+p.t),head=el('div','','head'),body=el('div','','body');
-head.append(el('span',p.t==='cat'?'🐱':'🐶'),el('h2',p.n));
-const ul=el('ul');
-p.logs.forEach((l,j)=>{
-const li=el('li',l.k+(l.note?': '+l.note:'')+(l.due?' (next due '+l.due+')':''));
-const x=el('button','Remove','link');x.style.marginLeft='8px';
-x.onclick=()=>{p.logs.splice(j,1);save();draw()};
-li.append(x);ul.append(li)});
-const f=el('form');
-f.innerHTML='<select name="k" aria-label="Type"><option>Vaccine</option><option>Deworming</option><option>Weight</option><option>Note</option></select><input name="note" placeholder="Details, e.g. anti-rabies" aria-label="Details" required><input name="due" type="date" aria-label="Next due date"><button>Save entry</button>';
-f.onsubmit=e=>{e.preventDefault();p.logs.push(Object.fromEntries(new FormData(f)));save();draw()};
-const del=el('button','Remove '+p.n,'link');
-let sure=false;
-del.onclick=()=>{if(!sure){sure=true;del.textContent='Tap again to remove '+p.n;return}pets.splice(i,1);save();draw()};
-body.append(ul,f,del);card.append(head,body);list.append(card)})}
-document.getElementById('add').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),n=d.get('n').trim();if(!n)return;pets.push({n,t:d.get('t'),logs:[]});save();e.target.reset();draw()};
+if(!unlocked){$.innerHTML=`<div class="card"><h1>🐾 Paw Notes</h1><p>${data.pin?'Enter your passcode.':'Create a passcode (4 or more characters).'}</p><div class="row"><input id="pin" type="password" aria-label="Passcode"><button class="go" data-a="login">${data.pin?'Log in':'Create'}</button></div><p>${msg}</p></div>`;return}
+const p=data.pets[cur];
+if(!p){$.innerHTML=`<h1>🐾 Who are you checking?</h1>${data.pets.map((p,i)=>`<div class="card hero">${face(p)}<button class="go" data-a="open" data-i="${i}">${h(p.n)}</button></div>`).join('')}<div class="row"><input id="new" placeholder="Another pet’s name"><select id="type" aria-label="Animal"><option>cat</option><option>dog</option></select><button data-a="add">Add pet</button></div><button data-a="lock">Log out</button>`;return}
+$.innerHTML=`<button data-a="back">All pets</button><div class="card"><div class="hero">${face(p)}<h1>${h(p.n)}</h1></div><div class="row">${['Details','Owners','Vaccines','Health','Notes'].map(t=>`<button class="${t===tab?'on':''}" data-a="tab" data-i="${t}">${t}</button>`).join('')}</div><p>${msg}</p>${body(p)}</div>`}
+$.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,p=data.pets[cur],v=id=>document.getElementById(id).value.trim();msg='';
+if(a==='login'){const x=v('pin');if(!data.pin&&x.length>=4){data.pin=x;save();unlocked=true}else if(data.pin&&x===data.pin)unlocked=true;else msg=data.pin?'Wrong passcode.':'Use at least 4 characters.'}
+if(a==='lock'){unlocked=false}
+if(a==='open'){cur=+i;tab='Details'}
+if(a==='back')cur=null;
+if(a==='tab')tab=i;
+if(a==='add'&&v('new')){data.pets.push({n:v('new'),t:v('type'),owners:[],done:{},days:{},logs:[]});save()}
+if(a==='owner'&&v('on')){p.owners.push({name:v('on'),phone:v('op')});save()}
+if(a==='rmo'){if(sure===a+i){p.owners.splice(i,1);save();sure=''}else sure=a+i}
+if(a==='result'){p.days[today()]={food:v('food'),water:v('water'),sick:document.getElementById('sick').checked};save()}
+draw()};
+$.onchange=e=>{const t=e.target,p=data.pets[cur];if(!p)return;
+if(t.dataset.f){p[t.dataset.f]=t.value}else if(t.dataset.done){p.done[t.dataset.done]=t.checked}else if(t.dataset.date){p.done[t.dataset.date+'d']=t.value}
+else if(t.id==='photo'&&t.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);p.photo=c.toDataURL('image/jpeg',.8);save();draw()};im.src=r.result};r.readAsDataURL(t.files[0]);return}
+else return;
+save();if(t.dataset.f)draw()};
+$.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='pin')$.querySelector('[data-a=login]').click()};
 draw();
 </script>
 </body>
